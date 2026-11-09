@@ -1,0 +1,32 @@
+{
+  "identifier": "C5DD069F-33CB-4868-AB87-2EE1ED8B3E7D",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "24.99",
+      "familyShareable": false,
+      "internalID": "27F0ADE7-235B-4CDA-8553-9911C5A404D2",
+      "localizations": [
+        {
+          "description": "Export FileTriage plans and move history as CSV.",
+          "displayName": "Pro Unlock",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.filetriage.app.pro.unlock",
+      "referenceName": "Pro Unlock",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}
