@@ -21,27 +21,27 @@ tell application "System Events"
     tell process "FileTriage"
         set frontmost to true
         delay 2
-        captureState("01-launch.png")
+        my captureState("01-launch.png")
         if exists (first button whose name is "Try with sample files") then click (first button whose name is "Try with sample files")
         delay 5
-        captureState("02-sample-files.png")
+        my captureState("02-sample-files.png")
         if exists (first button whose name is "Scan folder") then click (first button whose name is "Scan folder")
         delay 4
         keystroke "r" using {command down}
         delay 3
-        captureState("03-scan-plan.png")
+        my captureState("03-scan-plan.png")
         if exists menu item "Review & organize" of menu "Organize" of menu bar 1 then click menu item "Review & organize" of menu "Organize" of menu bar 1
         delay 4
-        captureState("04-review-plan.png")
+        my captureState("04-review-plan.png")
         if exists (first button whose name contains "Organize") then click (first button whose name contains "Organize")
         delay 8
-        captureState("05-organized.png")
+        my captureState("05-organized.png")
         if exists (first button whose name is "History") then click (first button whose name is "History")
         delay 5
-        captureState("06-history.png")
+        my captureState("06-history.png")
         if exists (first button whose name contains "Review recovery") then click (first button whose name contains "Review recovery")
         delay 5
-        captureState("07-recovery.png")
+        my captureState("07-recovery.png")
         if exists (first button whose name contains "Recover") then click (first button whose name contains "Recover")
         delay 8
         if exists (first button whose name is "History") then click (first button whose name is "History")
