@@ -45,6 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$OUTPUT_DIR"
+          export FILETRIAGE_SCREENSHOT_DIR="$OUTPUT_DIR/screenshots"
           bash Scripts/demo-mac.sh "$APP_PATH" "$OUTPUT_DIR/FileTriage-live-demo.mov" "$DEMO_SECONDS"
       - name: Normalize video to H.264 MP4
         run: |
@@ -69,6 +70,7 @@ jobs:
             ${{ runner.temp }}/filetriage-demo/FileTriage-live-demo.mp4
             ${{ runner.temp }}/filetriage-demo/FileTriage-live-demo.mov
             ${{ runner.temp }}/filetriage-demo/manifest.json
+            ${{ runner.temp }}/filetriage-demo/screenshots/*.png
       - name: Validate optional App Store Connect credentials
         if: ${{ inputs.upload_to_app_store_connect == true }}
         env:
