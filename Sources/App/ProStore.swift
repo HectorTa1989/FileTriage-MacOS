@@ -136,7 +136,7 @@ final class ProStore: ObservableObject {
         }
         // Deliver access before acknowledging a verified StoreKit.Transaction. Revocations also need acknowledging.
         if case .verified(let transaction) = result, state.canFinish(after: entitlement) {
-            await StoreKit.Transaction.finish()
+            await transaction.finish()
         }
     }
 
