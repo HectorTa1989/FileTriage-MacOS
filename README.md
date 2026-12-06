@@ -49,6 +49,14 @@ python Scripts/check_sources.py
 
 This validates project references, plists, scheme XML, and Swift grammar if `tree-sitter` and `tree-sitter-swift` are installed. It does **not** type-check Swift, execute the app, or run XCTest. See `IMPLEMENTATION.md` for the actual validation status.
 
+## Live demo video workflow
+
+The manual GitHub Actions workflow **Generate macOS live demo video** runs on a macOS runner, builds the app, runs native checks, launches the app, drives visible SwiftUI controls with macOS Accessibility scripting, records the live screen, converts it to H.264 MP4, and uploads the MP4, MOV, and feature manifest as artifacts. Run it from **Actions → Generate macOS live demo video → Run workflow** with a duration between 30 and 180 seconds; 90 seconds is recommended.
+
+The scripted flow demonstrates sample creation, scanning, documents by type, review, editable destinations, approval, journaled moves, History, recovery, and the final audit trail. It uses synthetic files only. Review the artifact on a real Mac before attaching it in App Store Connect.
+
+The optional App Store Connect toggle validates the required API-key secrets but leaves the video as a workflow artifact. Apple’s supported upload tooling handles app binaries; it does not provide a supported `altool` command for uploading a macOS preview video. Attach the reviewed MP4 in the App Store Connect media field, and submit the signed app separately with `.github/workflows/mac-app-store.yml`.
+
 ## Included
 
 - Three-pane native workspace, light/dark appearance, resizable columns, keyboard selection, and labeled controls.

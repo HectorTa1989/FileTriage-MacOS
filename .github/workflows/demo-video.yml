@@ -1,0 +1,85 @@
+name: Generate macOS live demo video
+
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: Recording duration in seconds
+        required: true
+        default: "90"
+        type: string
+      upload_to_app_store_connect:
+        description: Validate App Store Connect credentials (video remains an artifact for manual media upload)
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: macos-15
+    environment: app-store
+    env:
+      PROJECT: FileTriage.xcodeproj
+      SCHEME: FileTriage
+      BUNDLE_ID: com.filetriage.app
+      DEMO_SECONDS: ${{ inputs.duration }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Verify and build unsigned demo app
+        run: |
+          set -euo pipefail
+          bash Scripts/verify.sh
+          xcodebuild build -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
+            -derivedDataPath "$RUNNER_TEMP/FileTriage-DerivedData" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+      - name: Capture live interactive demo
+        env:
+          APP_PATH: ${{ runner.temp }}/FileTriage-DerivedData/Build/Products/Debug/FileTriage.app
+          OUTPUT_DIR: ${{ runner.temp }}/filetriage-demo
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUTPUT_DIR"
+          bash Scripts/demo-mac.sh "$APP_PATH" "$OUTPUT_DIR/FileTriage-live-demo.mov" "$DEMO_SECONDS"
+      - name: Normalize video to H.264 MP4
+        run: |
+          set -euo pipefail
+          brew list ffmpeg >/dev/null 2>&1 || brew install ffmpeg
+          ffmpeg -y -i "$RUNNER_TEMP/filetriage-demo/FileTriage-live-demo.mov" \
+            -vf "scale=1440:-2:flags=lanczos,format=yuv420p" -c:v libx264 -profile:v high \
+            -level 4.0 -pix_fmt yuv420p -movflags +faststart -r 30 -an \
+            "$RUNNER_TEMP/filetriage-demo/FileTriage-live-demo.mp4"
+      - name: Write demo manifest
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/filetriage-demo/manifest.json" <<JSON
+          {"product":"FileTriage","bundleIdentifier":"$BUNDLE_ID","recording":"FileTriage-live-demo.mp4","features":["sample fixtures","folder selection","documents by type","editable rule explanation","selective inclusion","journaled move","History filtering","conditional recovery","CSV export affordance"],"note":"Synthetic files on a GitHub-hosted macOS runner; review on a real Mac before uploading."}
+          JSON
+      - name: Upload demo artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: FileTriage-live-demo-${{ github.run_number }}
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/filetriage-demo/FileTriage-live-demo.mp4
+            ${{ runner.temp }}/filetriage-demo/FileTriage-live-demo.mov
+            ${{ runner.temp }}/filetriage-demo/manifest.json
+      - name: Validate optional App Store Connect credentials
+        if: ${{ inputs.upload_to_app_store_connect == true }}
+        env:
+          API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          API_PRIVATE_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
+          APP_ID: ${{ secrets.APP_STORE_CONNECT_APP_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$API_KEY_ID" || { echo 'Missing APP_STORE_CONNECT_KEY_ID'; exit 1; }
+          test -n "$API_ISSUER_ID" || { echo 'Missing APP_STORE_CONNECT_ISSUER_ID'; exit 1; }
+          test -n "$API_PRIVATE_KEY_BASE64" || { echo 'Missing APP_STORE_CONNECT_PRIVATE_KEY_BASE64'; exit 1; }
+          test -n "$APP_ID" || { echo 'Missing APP_STORE_CONNECT_APP_ID (numeric app ID)'; exit 1; }
+          echo "Credentials are present. The MP4 is uploaded as a workflow artifact; attach it in App Store Connect's media field after review."
