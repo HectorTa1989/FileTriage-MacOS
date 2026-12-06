@@ -11,7 +11,7 @@ final class ProStore: ObservableObject {
         case idle, loading, available(Product), unavailable
     }
 
-    enum Operation {
+    enum StoreOperation {
         case purchasing, restoring
 
         var title: LocalizedStringKey {
@@ -29,7 +29,7 @@ final class ProStore: ObservableObject {
 
     @Published private(set) var entitlement: ProEntitlement = .checking
     @Published private(set) var catalog: Catalog = .idle
-    @Published private(set) var operation: Operation?
+    @Published private(set) var operation: StoreOperation?
     @Published private(set) var feedback: Feedback?
 
     private let productID: String?
