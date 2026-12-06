@@ -72,7 +72,7 @@ jobs:
             PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
             CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="3rd Party Mac Developer Application" \
-            PROVISIONING_PROFILE_SPECIFIER="FileTriage Mac App Store November" \
+            PROVISIONING_PROFILE_SPECIFIER="FileTriage Mac App Store November 25" \
             -allowProvisioningUpdates
 
       - name: Export Mac App Store package
@@ -88,7 +88,7 @@ jobs:
             <key>teamID</key><string>$TEAM_ID</string>
             <key>signingStyle</key><string>manual</string>
             <key>provisioningProfiles</key><dict>
-              <key>$BUNDLE_ID</key><string>FileTriage Mac App Store November</string>
+              <key>$BUNDLE_ID</key><string>FileTriage Mac App Store November 25</string>
             </dict>
           </dict></plist>
           PLIST
