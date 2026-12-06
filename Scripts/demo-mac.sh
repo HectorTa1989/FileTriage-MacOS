@@ -9,7 +9,7 @@ open "$APP_PATH"
 sleep 3
 osascript Scripts/demo-mac.applescript >"$RUNNER_TEMP/filetriage-demo-actions.log" 2>&1 &
 AUTOMATION_PID=$!
-screencapture -v -V "$DURATION" -t mov "$OUTPUT_PATH" >"$RUNNER_TEMP/filetriage-capture.log" 2>&1 &
+screencapture -x -v -V "$DURATION" "$OUTPUT_PATH" >"$RUNNER_TEMP/filetriage-capture.log" 2>&1 &
 CAPTURE_PID=$!
 if ! wait "$CAPTURE_PID"; then
   echo "Screen recording failed. Capture and automation logs follow:" >&2
