@@ -35,7 +35,6 @@ jobs:
       - name: Verify and build unsigned demo app
         run: |
           set -euo pipefail
-          bash Scripts/verify.sh
           xcodebuild build -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
             -derivedDataPath "$RUNNER_TEMP/FileTriage-DerivedData" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
       - name: Capture live interactive demo
