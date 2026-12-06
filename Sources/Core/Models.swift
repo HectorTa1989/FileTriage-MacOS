@@ -133,7 +133,7 @@ public struct RecoveryAttempt: Codable, Sendable {
     public let outcome: String
 }
 
-public struct Operation: Identifiable, Codable, Sendable {
+public struct TriageOperation: Identifiable, Codable, Sendable {
     public let id: UUID
     public let planID: UUID
     public let source: FolderRoot

@@ -43,7 +43,7 @@ final class OperationJournal {
         guard sqlite3_bind_text(stmt, index, text, -1, transient) == SQLITE_OK else { throw failure() }
     }
 
-    func save(_ operation: Operation) throws {
+    func save(_ operation: TriageOperation) throws {
         let payload = String(decoding: try encoder.encode(operation), as: UTF8.self)
         try execute("BEGIN IMMEDIATE;")
         do {
@@ -63,16 +63,16 @@ final class OperationJournal {
         } catch { try? execute("ROLLBACK;"); throw error }
     }
 
-    func all() throws -> [Operation] {
+    func all() throws -> [TriageOperation] {
         let query = try statement("SELECT payload FROM operations ORDER BY updated DESC;")
         defer { sqlite3_finalize(query) }
-        var result: [Operation] = []
+        var result: [TriageOperation] = []
         while true {
             let status = sqlite3_step(query)
             if status == SQLITE_DONE { return result }
             guard status == SQLITE_ROW, let text = sqlite3_column_text(query, 0) else { throw failure() }
             // Fail closed on corrupt rows instead of silently hiding an interrupted operation.
-            result.append(try decoder.decode(Operation.self, from: Data(String(cString: text).utf8)))
+            result.append(try decoder.decode(TriageOperation.self, from: Data(String(cString: text).utf8)))
         }
     }
 }

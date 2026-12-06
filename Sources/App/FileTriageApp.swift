@@ -35,7 +35,7 @@ struct FileTriageApp: App {
                     .keyboardShortcut("e", modifiers: [.command, .shift]).disabled(!model.canExportCSV)
                 Button("Try Sample Folder") { model.makeSample() }.disabled(model.busy)
                 Divider()
-                Button("Cancel Current Operation") { model.cancel() }.keyboardShortcut(".").disabled(!model.busy)
+                Button("Cancel Current TriageOperation") { model.cancel() }.keyboardShortcut(".").disabled(!model.busy)
             }
         }
     }

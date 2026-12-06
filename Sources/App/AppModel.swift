@@ -8,7 +8,7 @@ import FileTriageCore
 enum WorkspacePage: String, CaseIterable { case review = "Review", history = "History" }
 
 struct RecoveryPreview: Identifiable {
-    let operation: Operation
+    let operation: TriageOperation
     let issue: String?
     var id: UUID { operation.id }
 }
@@ -22,7 +22,7 @@ final class AppModel: ObservableObject {
     @Published var keywords = "Acme, Research, Website"
     @Published var plan: Plan?
     @Published var report: ScanReport?
-    @Published var history: [Operation] = []
+    @Published var history: [TriageOperation] = []
     @Published var selection = Set<UUID>()
     @Published var historySelection = Set<UUID>()
     @Published var search = ""
@@ -72,11 +72,11 @@ final class AppModel: ObservableObject {
     var canShowPro: Bool { !busy && !showApply && !showRecovery && quickLookURL == nil }
     var canExportCSV: Bool { canShowPro && !showPro && (page == .history || plan != nil) }
     var focusedProposal: Proposal? { plan?.proposals.first { selection.contains($0.id) } }
-    var focusedOperation: Operation? { history.first { historySelection.contains($0.id) } }
+    var focusedOperation: TriageOperation? { history.first { historySelection.contains($0.id) } }
     var filteredProposals: [Proposal] {
         (plan?.proposals ?? []).filter { search.isEmpty || ($0.snapshot.relativePath + " " + $0.destination).localizedCaseInsensitiveContains(search) }
     }
-    var filteredHistory: [Operation] {
+    var filteredHistory: [TriageOperation] {
         history.filter { (historyState == nil || $0.state == historyState) &&
             (search.isEmpty || ($0.originalPath + " " + $0.destinationPath + " " + $0.rule + " " + ($0.message ?? "")).localizedCaseInsensitiveContains(search)) }
     }

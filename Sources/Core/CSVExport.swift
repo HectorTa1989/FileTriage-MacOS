@@ -17,9 +17,9 @@ public enum CSVExport {
              $0.edited ? "Yes" : "No", $0.issue ?? ""]
         })
     }
-    public static func history(_ operations: [Operation]) -> String {
+    public static func history(_ operations: [TriageOperation]) -> String {
         let formatter = ISO8601DateFormatter()
-        return rows([["Operation ID", "State", "Original path", "Destination path", "Rule", "Updated", "Message", "Recovery attempts"]] + operations.map {
+        return rows([["TriageOperation ID", "State", "Original path", "Destination path", "Rule", "Updated", "Message", "Recovery attempts"]] + operations.map {
             [$0.id.uuidString, $0.state.rawValue, $0.source.url.appendingPathComponent($0.originalPath).path,
              $0.destination.url.appendingPathComponent($0.destinationPath).path, $0.rule,
              formatter.string(from: $0.updatedAt), $0.message ?? "", $0.recoveryAttempts.map(\.outcome).joined(separator: " | ")]

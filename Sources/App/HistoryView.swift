@@ -142,7 +142,7 @@ struct InspectorView: View {
         if model.selection.count > 1 { Text("\(model.selection.count) rows highlighted. Details show the first; use the checklist menu to include or exclude all.").font(.caption).foregroundStyle(.secondary) }
     }
 
-    @ViewBuilder private func operationDetails(_ operation: Operation) -> some View {
+    @ViewBuilder private func operationDetails(_ operation: TriageOperation) -> some View {
         Text((operation.originalPath as NSString).lastPathComponent).font(.title3.weight(.semibold)).textSelection(.enabled)
         StateBadge(state: operation.state)
         pathSection("ORIGINAL LOCATION", path: operation.source.url.appendingPathComponent(operation.originalPath).path)

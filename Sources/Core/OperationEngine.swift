@@ -18,7 +18,7 @@ public actor OperationEngine {
         self.fault = fault
     }
 
-    public func history() throws -> [Operation] { try journal.all() }
+    public func history() throws -> [TriageOperation] { try journal.all() }
 
     public func inspect(_ input: Plan) throws -> Plan {
         var plan = input
@@ -57,11 +57,11 @@ public actor OperationEngine {
                 digest = try SafeFileSystem.digest(root: plan.source, relative: row.snapshot.relativePath, expected: row.snapshot.identity)
             } catch {
                 if error is CancellationError { break }
-                try journal.save(Operation(plan: plan, proposal: row, digest: nil, state: .failed, message: error.localizedDescription))
+                try journal.save(TriageOperation(plan: plan, proposal: row, digest: nil, state: .failed, message: error.localizedDescription))
                 await progress(index + 1, rows.count)
                 continue
             }
-            var operation = Operation(plan: plan, proposal: row, digest: digest)
+            var operation = TriageOperation(plan: plan, proposal: row, digest: digest)
             try fault(.beforeIntent)
             try journal.save(operation) // A journal failure stops the batch before mutation.
             try fault(.afterIntent)
@@ -94,12 +94,12 @@ public actor OperationEngine {
         }
     }
 
-    public func recoveryIssue(for operation: Operation) -> String? {
+    public func recoveryIssue(for operation: TriageOperation) -> String? {
         do { try validateRecovery(operation); return nil }
         catch { return error.localizedDescription }
     }
 
-    private func validateRecovery(_ operation: Operation) throws {
+    private func validateRecovery(_ operation: TriageOperation) throws {
         guard operation.state == .moved, let digest = operation.digest else { throw TriageError("Only verified organized files can be recovered.") }
         try SafeFileSystem.requireAbsent(root: operation.source, relative: operation.originalPath)
         let observed = try SafeFileSystem.digest(root: operation.destination, relative: operation.destinationPath, expected: operation.identity)
