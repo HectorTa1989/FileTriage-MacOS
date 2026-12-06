@@ -129,7 +129,7 @@ final class ProStore: ObservableObject {
     private func process(_ result: VerificationResult<Transaction>) async {
         guard let productID else { return }
         let state = Self.transactionState(result, productID: productID)
-        guard state != .unrelated else { return }
+        guard state != ProTransactionState.unrelated else { return }
         await refreshEntitlement()
         if state == .unverified && !isUnlocked {
             feedback = Feedback(message: "Your Pro purchase could not be verified. Try Restore Purchases.", isError: true)
@@ -166,7 +166,7 @@ final class ProStore: ObservableObject {
         case .unverified: verified = false
         }
         return ProTransactionState(productID: transaction.productID, expectedID: productID,
-                                   isNonConsumable: transaction.productType == .nonConsumable,
+                                   isNonConsumable: transaction.productType == Product.ProductType.nonConsumable,
                                    isVerified: verified, isRevoked: transaction.revocationDate != nil)
     }
 }
