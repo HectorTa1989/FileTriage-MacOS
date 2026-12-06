@@ -22,7 +22,9 @@ tell application "System Events"
         set frontmost to true
         delay 2
         my captureState("01-launch.png")
-        if exists (first button whose name is "Try with sample files") then click (first button whose name is "Try with sample files")
+        set sampleButtons to (every button of entire contents of window 1 whose name is "Try with sample files")
+        if (count of sampleButtons) is 0 then error "Sample files button not found; interactive demo cannot proceed"
+        click item 1 of sampleButtons
         delay 5
         my captureState("02-sample-files.png")
         if exists (first button whose name is "Scan folder") then click (first button whose name is "Scan folder")
