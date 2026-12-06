@@ -165,8 +165,8 @@ final class ProStore: ObservableObject {
         case .verified: verified = true
         case .unverified: verified = false
         }
-        return ProTransactionState(productID: StoreKit.Transaction.productID, expectedID: productID,
-                                   isNonConsumable: StoreKit.Transaction.productType == Product.ProductType.nonConsumable,
-                                   isVerified: verified, isRevoked: StoreKit.Transaction.revocationDate != nil)
+        return ProTransactionState(productID: transaction.productID, expectedID: productID,
+                                   isNonConsumable: transaction.productType == Product.ProductType.nonConsumable,
+                                   isVerified: verified, isRevoked: transaction.revocationDate != nil)
     }
 }
