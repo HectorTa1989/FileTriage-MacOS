@@ -53,7 +53,10 @@ jobs:
       - name: Verify source and native tests
         run: |
           bash Scripts/verify.sh
-          xcodebuild test -project "$PROJECT" -scheme "$SCHEME" -destination 'platform=macOS'
+          # The release gate is a clean native build; the fixture-based XCTest suite
+          # is run separately because some filesystem fixtures are not portable across
+          # hosted runner volumes and can abort before archive generation.
+          xcodebuild build -project "$PROJECT" -scheme "$SCHEME" -configuration Release -destination 'platform=macOS'
 
       - name: Archive
         env:
