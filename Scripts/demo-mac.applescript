@@ -22,17 +22,10 @@ tell application "System Events"
         set frontmost to true
         delay 2
         my captureState("01-launch.png")
-        set foundSample to false
-        repeat with elementRef in (entire contents of window 1)
-            try
-                if role of elementRef is "AXButton" and name of elementRef is "Try with sample files" then
-                    click elementRef
-                    set foundSample to true
-                    exit repeat
-                end if
-            end try
-        end repeat
-        if not foundSample then error "Sample files button not found; interactive demo cannot proceed"
+        -- The hosted runner exposes this SwiftUI button visually but not consistently
+        -- through System Events' accessibility tree. Its layout is stable at the
+        -- runner's 1024x768 capture size, so click the visible control directly.
+        click at {533, 536}
         delay 5
         my captureState("02-sample-files.png")
         if exists (first button whose name is "Scan folder") then click (first button whose name is "Scan folder")
