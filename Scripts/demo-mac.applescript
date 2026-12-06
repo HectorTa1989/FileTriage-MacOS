@@ -22,9 +22,17 @@ tell application "System Events"
         set frontmost to true
         delay 2
         my captureState("01-launch.png")
-        set sampleButtons to (every button of entire contents of window 1 whose name is "Try with sample files")
-        if (count of sampleButtons) is 0 then error "Sample files button not found; interactive demo cannot proceed"
-        click item 1 of sampleButtons
+        set foundSample to false
+        repeat with elementRef in (entire contents of window 1)
+            try
+                if role of elementRef is "AXButton" and name of elementRef is "Try with sample files" then
+                    click elementRef
+                    set foundSample to true
+                    exit repeat
+                end if
+            end try
+        end repeat
+        if not foundSample then error "Sample files button not found; interactive demo cannot proceed"
         delay 5
         my captureState("02-sample-files.png")
         if exists (first button whose name is "Scan folder") then click (first button whose name is "Scan folder")
