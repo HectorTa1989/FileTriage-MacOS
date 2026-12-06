@@ -45,7 +45,7 @@ final class ProStore: ObservableObject {
             return
         }
         updates = Task { [weak self] in
-            for await result in Transaction.updates {
+            for await result in StoreKit.Transaction.updates {
                 await self?.process(result)
             }
         }
@@ -126,7 +126,7 @@ final class ProStore: ObservableObject {
         }
     }
 
-    private func process(_ result: VerificationResult<Transaction>) async {
+    private func process(_ result: VerificationResult<StoreKit.Transaction>) async {
         guard let productID else { return }
         let state = Self.transactionState(result, productID: productID)
         guard state != ProTransactionState.unrelated else { return }
@@ -134,9 +134,9 @@ final class ProStore: ObservableObject {
         if state == .unverified && !isUnlocked {
             feedback = Feedback(message: "Your Pro purchase could not be verified. Try Restore Purchases.", isError: true)
         }
-        // Deliver access before acknowledging a verified transaction. Revocations also need acknowledging.
+        // Deliver access before acknowledging a verified StoreKit.Transaction. Revocations also need acknowledging.
         if case .verified(let transaction) = result, state.canFinish(after: entitlement) {
-            await transaction.finish()
+            await StoreKit.Transaction.finish()
         }
     }
 
@@ -147,7 +147,7 @@ final class ProStore: ObservableObject {
         let refresh = Task { [weak self] in
             await previous?.value
             var current = ProEntitlement.locked
-            for await result in Transaction.currentEntitlements {
+            for await result in StoreKit.Transaction.currentEntitlements {
                 current.include(Self.transactionState(result, productID: productID))
             }
             guard let self else { return }
@@ -158,15 +158,15 @@ final class ProStore: ObservableObject {
         await refresh.value
     }
 
-    private static func transactionState(_ result: VerificationResult<Transaction>, productID: String) -> ProTransactionState {
+    private static func transactionState(_ result: VerificationResult<StoreKit.Transaction>, productID: String) -> ProTransactionState {
         let transaction = result.unsafePayloadValue
         let verified: Bool
         switch result {
         case .verified: verified = true
         case .unverified: verified = false
         }
-        return ProTransactionState(productID: transaction.productID, expectedID: productID,
-                                   isNonConsumable: transaction.productType == Product.ProductType.nonConsumable,
-                                   isVerified: verified, isRevoked: transaction.revocationDate != nil)
+        return ProTransactionState(productID: StoreKit.Transaction.productID, expectedID: productID,
+                                   isNonConsumable: StoreKit.Transaction.productType == Product.ProductType.nonConsumable,
+                                   isVerified: verified, isRevoked: StoreKit.Transaction.revocationDate != nil)
     }
 }
