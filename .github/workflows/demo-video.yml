@@ -6,7 +6,7 @@ on:
       duration:
         description: Recording duration in seconds
         required: true
-        default: "120"
+        default: "80"
         type: string
       runner:
         description: macOS 27 for review; macOS 15 for script diagnostics only

@@ -23,22 +23,22 @@ if (( AUTOMATION_STATUS != 0 )); then
   exit "$AUTOMATION_STATUS"
 fi
 test -s "$OUTPUT_PATH"
-for checkpoint in 01-launch 02-sample-plan 03-organize-confirmation 04-organized 05-history 06-recovery-review 07-pro-offer; do
+for checkpoint in 01-launch 02-sample-plan 03-organize-confirmation 04-history-organized 05-recovery-review 06-recovered-history 07-pro-offer; do
   test -s "$FILETRIAGE_SCREENSHOT_DIR/$checkpoint.png" || { echo "Missing $checkpoint checkpoint" >&2; exit 1; }
 done
-if cmp -s "$FILETRIAGE_SCREENSHOT_DIR/02-sample-plan.png" "$FILETRIAGE_SCREENSHOT_DIR/04-organized.png"; then
+if cmp -s "$FILETRIAGE_SCREENSHOT_DIR/02-sample-plan.png" "$FILETRIAGE_SCREENSHOT_DIR/04-history-organized.png"; then
   echo "Organize action did not change the screen." >&2
   exit 1
 fi
-if cmp -s "$FILETRIAGE_SCREENSHOT_DIR/04-organized.png" "$FILETRIAGE_SCREENSHOT_DIR/05-history.png"; then
-  echo "History action did not change the screen." >&2
-  exit 1
-fi
-if cmp -s "$FILETRIAGE_SCREENSHOT_DIR/05-history.png" "$FILETRIAGE_SCREENSHOT_DIR/06-recovery-review.png"; then
+if cmp -s "$FILETRIAGE_SCREENSHOT_DIR/04-history-organized.png" "$FILETRIAGE_SCREENSHOT_DIR/05-recovery-review.png"; then
   echo "Recovery review action did not change the screen." >&2
   exit 1
 fi
-if cmp -s "$FILETRIAGE_SCREENSHOT_DIR/05-history.png" "$FILETRIAGE_SCREENSHOT_DIR/07-pro-offer.png"; then
+if cmp -s "$FILETRIAGE_SCREENSHOT_DIR/05-recovery-review.png" "$FILETRIAGE_SCREENSHOT_DIR/06-recovered-history.png"; then
+  echo "Recovery action did not change the screen." >&2
+  exit 1
+fi
+if cmp -s "$FILETRIAGE_SCREENSHOT_DIR/06-recovered-history.png" "$FILETRIAGE_SCREENSHOT_DIR/07-pro-offer.png"; then
   echo "Pro offer action did not change the screen." >&2
   exit 1
 fi

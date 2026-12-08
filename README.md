@@ -51,9 +51,9 @@ This validates project references, plists, scheme XML, and Swift grammar if `tre
 
 ## Live demo video workflow
 
-The manual GitHub Actions workflow **Generate macOS live demo video** runs on a GitHub-hosted macOS 27 virtual machine, builds an unsigned Debug app, launches it, drives visible SwiftUI controls, records the screen, converts it to H.264 MP4, and uploads the MP4, MOV, screenshots, and environment manifest as artifacts. Run it from **Actions → Generate macOS live demo video → Run workflow** with a duration between 30 and 180 seconds; 120 seconds is recommended.
+The manual GitHub Actions workflow **Generate macOS live demo video** runs on a GitHub-hosted macOS 27 virtual machine by default, builds an unsigned Debug app, launches it, drives visible SwiftUI controls, records the screen, converts it to H.264 MP4, and uploads the MP4, MOV, screenshots, and environment manifest as artifacts. Run it from **Actions → Generate macOS live demo video → Run workflow** with a duration between 30 and 180 seconds; 80 seconds is the default.
 
-The scripted flow attempts sample creation, plan review, move confirmation, History, recovery review, and the Pro offer. It uses synthetic files only. Inspect every checkpoint and the MP4 before using them. The workflow fails if the automation errors, but it is not physical-Mac QA and it does not demonstrate a successful purchase.
+The scripted flow attempts sample creation, plan review, move confirmation, History, recovery, and the Pro offer. It uses synthetic files only. Inspect every checkpoint and the MP4 before using them. The workflow fails if the automation errors, but it is not physical-Mac QA and it does not demonstrate a successful purchase.
 
 Apple specifically requested a recording from a physical Mac for this review. A GitHub-hosted virtual machine does not satisfy that request. Send this recording only with an accurate explanation of its origin and ask App Review whether they will accept it, or arrange access to a physical Mac for the requested recording. The signed app is built separately by `.github/workflows/mac-app-store.yml`.
 

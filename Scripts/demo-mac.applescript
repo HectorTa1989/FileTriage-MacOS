@@ -37,20 +37,16 @@ tell application "System Events"
         my captureState("03-organize-confirmation.png")
         keystroke return
         delay 8
-        my captureState("04-organized.png")
+        -- Applying a batch opens History and selects a recorded move.
+        my captureState("04-history-organized.png")
 
-        click at {78, 231}
-        delay 3
-        my captureState("05-history.png")
-
-        -- Show a recorded operation, then open the conditional recovery flow.
-        click at {458, 394}
-        delay 2
+        -- Review and perform conditional recovery of the generated files.
         keystroke "z" using {command down}
         delay 3
-        my captureState("06-recovery-review.png")
-        key code 53
-        delay 1
+        my captureState("05-recovery-review.png")
+        click at {711, 609}
+        delay 8
+        my captureState("06-recovered-history.png")
 
         -- Show the Pro offer and restore control without simulating a purchase.
         click menu item "FileTriage Pro…" of menu "FileTriage" of menu bar 1
