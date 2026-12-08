@@ -5,18 +5,40 @@ OUTPUT_PATH="${2:?Usage: demo-mac.sh /path/FileTriage.app /path/output.mov [seco
 DURATION="${3:-90}"
 [[ -d "$APP_PATH" ]] || { echo "App not found: $APP_PATH" >&2; exit 1; }
 [[ "$DURATION" =~ ^[0-9]+$ ]] && (( DURATION >= 30 && DURATION <= 180 )) || { echo "Duration must be 30-180 seconds." >&2; exit 1; }
-open "$APP_PATH"
-sleep 3
-osascript Scripts/demo-mac.applescript >"$RUNNER_TEMP/filetriage-demo-actions.log" 2>&1 &
-AUTOMATION_PID=$!
+mkdir -p "$(dirname "$OUTPUT_PATH")" "${FILETRIAGE_SCREENSHOT_DIR:?}"
 screencapture -x -v -V "$DURATION" "$OUTPUT_PATH" >"$RUNNER_TEMP/filetriage-capture.log" 2>&1 &
 CAPTURE_PID=$!
+sleep 2
+open "$APP_PATH"
+AUTOMATION_STATUS=0
+osascript Scripts/demo-mac.applescript >"$RUNNER_TEMP/filetriage-demo-actions.log" 2>&1 || AUTOMATION_STATUS=$?
 if ! wait "$CAPTURE_PID"; then
   echo "Screen recording failed. Capture and automation logs follow:" >&2
   cat "$RUNNER_TEMP/filetriage-capture.log" "$RUNNER_TEMP/filetriage-demo-actions.log" >&2
-  kill "$AUTOMATION_PID" 2>/dev/null || true
-  wait "$AUTOMATION_PID" 2>/dev/null || true
   exit 1
 fi
-wait "$AUTOMATION_PID" || { cat "$RUNNER_TEMP/filetriage-demo-actions.log" >&2; exit 1; }
+cat "$RUNNER_TEMP/filetriage-demo-actions.log"
+if (( AUTOMATION_STATUS != 0 )); then
+  echo "Demo interaction failed; inspect the checkpoint screenshots." >&2
+  exit "$AUTOMATION_STATUS"
+fi
 test -s "$OUTPUT_PATH"
+for checkpoint in 01-launch 02-sample-plan 03-organize-confirmation 04-organized 05-history 06-recovery-review 07-pro-offer; do
+  test -s "$FILETRIAGE_SCREENSHOT_DIR/$checkpoint.png" || { echo "Missing $checkpoint checkpoint" >&2; exit 1; }
+done
+if cmp -s "$FILETRIAGE_SCREENSHOT_DIR/02-sample-plan.png" "$FILETRIAGE_SCREENSHOT_DIR/04-organized.png"; then
+  echo "Organize action did not change the screen." >&2
+  exit 1
+fi
+if cmp -s "$FILETRIAGE_SCREENSHOT_DIR/04-organized.png" "$FILETRIAGE_SCREENSHOT_DIR/05-history.png"; then
+  echo "History action did not change the screen." >&2
+  exit 1
+fi
+if cmp -s "$FILETRIAGE_SCREENSHOT_DIR/05-history.png" "$FILETRIAGE_SCREENSHOT_DIR/06-recovery-review.png"; then
+  echo "Recovery review action did not change the screen." >&2
+  exit 1
+fi
+if cmp -s "$FILETRIAGE_SCREENSHOT_DIR/05-history.png" "$FILETRIAGE_SCREENSHOT_DIR/07-pro-offer.png"; then
+  echo "Pro offer action did not change the screen." >&2
+  exit 1
+fi

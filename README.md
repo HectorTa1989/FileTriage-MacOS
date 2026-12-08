@@ -51,11 +51,11 @@ This validates project references, plists, scheme XML, and Swift grammar if `tre
 
 ## Live demo video workflow
 
-The manual GitHub Actions workflow **Generate macOS live demo video** runs on a macOS runner, builds the app, runs native checks, launches the app, drives visible SwiftUI controls with macOS Accessibility scripting, records the live screen, converts it to H.264 MP4, and uploads the MP4, MOV, and feature manifest as artifacts. Run it from **Actions → Generate macOS live demo video → Run workflow** with a duration between 30 and 180 seconds; 90 seconds is recommended.
+The manual GitHub Actions workflow **Generate macOS live demo video** runs on a GitHub-hosted macOS 27 virtual machine, builds an unsigned Debug app, launches it, drives visible SwiftUI controls, records the screen, converts it to H.264 MP4, and uploads the MP4, MOV, screenshots, and environment manifest as artifacts. Run it from **Actions → Generate macOS live demo video → Run workflow** with a duration between 30 and 180 seconds; 120 seconds is recommended.
 
-The scripted flow demonstrates sample creation, scanning, documents by type, review, editable destinations, approval, journaled moves, History, recovery, and the final audit trail. It uses synthetic files only. Review the artifact on a real Mac before attaching it in App Store Connect.
+The scripted flow attempts sample creation, plan review, move confirmation, History, recovery review, and the Pro offer. It uses synthetic files only. Inspect every checkpoint and the MP4 before using them. The workflow fails if the automation errors, but it is not physical-Mac QA and it does not demonstrate a successful purchase.
 
-The optional App Store Connect toggle validates the required API-key secrets but leaves the video as a workflow artifact. Apple’s supported upload tooling handles app binaries; it does not provide a supported `altool` command for uploading a macOS preview video. Attach the reviewed MP4 in the App Store Connect media field, and submit the signed app separately with `.github/workflows/mac-app-store.yml`.
+Apple specifically requested a recording from a physical Mac for this review. A GitHub-hosted virtual machine does not satisfy that request. Send this recording only with an accurate explanation of its origin and ask App Review whether they will accept it, or arrange access to a physical Mac for the requested recording. The signed app is built separately by `.github/workflows/mac-app-store.yml`.
 
 ## Included
 

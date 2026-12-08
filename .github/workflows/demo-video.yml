@@ -6,21 +6,15 @@ on:
       duration:
         description: Recording duration in seconds
         required: true
-        default: "90"
+        default: "120"
         type: string
-      upload_to_app_store_connect:
-        description: Validate App Store Connect credentials (video remains an artifact for manual media upload)
-        required: true
-        default: false
-        type: boolean
 
 permissions:
   contents: read
 
 jobs:
   demo:
-    runs-on: macos-15
-    environment: app-store
+    runs-on: xcode-27
     env:
       PROJECT: FileTriage.xcodeproj
       SCHEME: FileTriage
@@ -32,9 +26,11 @@ jobs:
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
-      - name: Verify and build unsigned demo app
+      - name: Record runner environment and build unsigned demo app
         run: |
           set -euo pipefail
+          sw_vers
+          xcodebuild -version
           xcodebuild build -project "$PROJECT" -scheme "$SCHEME" -configuration Debug \
             -derivedDataPath "$RUNNER_TEMP/FileTriage-DerivedData" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
       - name: Capture live interactive demo
@@ -47,6 +43,7 @@ jobs:
           export FILETRIAGE_SCREENSHOT_DIR="$OUTPUT_DIR/screenshots"
           bash Scripts/demo-mac.sh "$APP_PATH" "$OUTPUT_DIR/FileTriage-live-demo.mov" "$DEMO_SECONDS"
       - name: Normalize video to H.264 MP4
+        if: success()
         run: |
           set -euo pipefail
           brew list ffmpeg >/dev/null 2>&1 || brew install ffmpeg
@@ -55,32 +52,32 @@ jobs:
             -level 4.0 -pix_fmt yuv420p -movflags +faststart -r 30 -an \
             "$RUNNER_TEMP/filetriage-demo/FileTriage-live-demo.mp4"
       - name: Write demo manifest
+        if: success()
         run: |
           set -euo pipefail
-          cat > "$RUNNER_TEMP/filetriage-demo/manifest.json" <<JSON
-          {"product":"FileTriage","bundleIdentifier":"$BUNDLE_ID","recording":"FileTriage-live-demo.mp4","features":["sample fixtures","folder selection","documents by type","editable rule explanation","selective inclusion","journaled move","History filtering","conditional recovery","CSV export affordance"],"note":"Synthetic files on a GitHub-hosted macOS runner; review on a real Mac before uploading."}
-          JSON
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          output = pathlib.Path(os.environ['RUNNER_TEMP']) / 'filetriage-demo'
+          data = {
+              'product': 'FileTriage',
+              'bundleIdentifier': os.environ['BUNDLE_ID'],
+              'recording': 'FileTriage-live-demo.mp4',
+              'macOS': subprocess.check_output(['sw_vers', '-productVersion'], text=True).strip(),
+              'environment': 'GitHub-hosted macOS virtual machine; not a physical Mac',
+              'build': 'Unsigned Debug build for demonstration; not the submitted App Store build',
+              'purchase': 'Pro offer is shown; no purchase or paid entitlement is demonstrated',
+              'checkpoints': [p.name for p in sorted((output / 'screenshots').glob('*.png'))],
+          }
+          (output / 'manifest.json').write_text(json.dumps(data, indent=2) + '\n')
+          PY
       - name: Upload demo artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: FileTriage-live-demo-${{ github.run_number }}
-          if-no-files-found: error
+          if-no-files-found: warn
           path: |
             ${{ runner.temp }}/filetriage-demo/FileTriage-live-demo.mp4
             ${{ runner.temp }}/filetriage-demo/FileTriage-live-demo.mov
             ${{ runner.temp }}/filetriage-demo/manifest.json
             ${{ runner.temp }}/filetriage-demo/screenshots/*.png
-      - name: Validate optional App Store Connect credentials
-        if: ${{ inputs.upload_to_app_store_connect == true }}
-        env:
-          API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          API_PRIVATE_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
-          APP_ID: ${{ secrets.APP_STORE_CONNECT_APP_ID }}
-        run: |
-          set -euo pipefail
-          test -n "$API_KEY_ID" || { echo 'Missing APP_STORE_CONNECT_KEY_ID'; exit 1; }
-          test -n "$API_ISSUER_ID" || { echo 'Missing APP_STORE_CONNECT_ISSUER_ID'; exit 1; }
-          test -n "$API_PRIVATE_KEY_BASE64" || { echo 'Missing APP_STORE_CONNECT_PRIVATE_KEY_BASE64'; exit 1; }
-          test -n "$APP_ID" || { echo 'Missing APP_STORE_CONNECT_APP_ID (numeric app ID)'; exit 1; }
-          echo "Credentials are present. The MP4 is uploaded as a workflow artifact; attach it in App Store Connect's media field after review."
