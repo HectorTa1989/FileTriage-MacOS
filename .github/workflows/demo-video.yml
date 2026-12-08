@@ -8,13 +8,21 @@ on:
         required: true
         default: "120"
         type: string
+      runner:
+        description: macOS 27 for review; macOS 15 for script diagnostics only
+        required: true
+        default: xcode-27
+        type: choice
+        options:
+          - xcode-27
+          - macos-15
 
 permissions:
   contents: read
 
 jobs:
   demo:
-    runs-on: xcode-27
+    runs-on: ${{ inputs.runner }}
     env:
       PROJECT: FileTriage.xcodeproj
       SCHEME: FileTriage
