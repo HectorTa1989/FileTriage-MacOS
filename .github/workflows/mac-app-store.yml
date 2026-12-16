@@ -14,8 +14,8 @@ permissions:
 
 jobs:
   archive:
-    # macos-13 is the broadly available Intel hosted pool for public repos.
-    runs-on: macos-13
+    # GitHub retired macos-13; macos-15-intel is the supported standard Intel label.
+    runs-on: macos-15-intel
     environment: app-store
     env:
       SCHEME: FileTriage
@@ -27,7 +27,7 @@ jobs:
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '16.2'
+          xcode-version: latest-stable
 
       - name: Import signing certificate and profile
         env:
