@@ -14,9 +14,8 @@ permissions:
 
 jobs:
   archive:
-    # macos-15 currently maps to the congested ARM pool. Use the Intel pool
-    # so signing jobs can acquire a hosted runner reliably.
-    runs-on: macos-14
+    # Use the explicit Intel pool; the default macOS ARM pool is congested.
+    runs-on: macos-15-intel
     environment: app-store
     env:
       SCHEME: FileTriage
