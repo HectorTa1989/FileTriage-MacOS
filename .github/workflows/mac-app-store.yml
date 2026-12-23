@@ -18,9 +18,9 @@ concurrency:
 
 jobs:
   archive:
-    # Use the current standard hosted macOS image so dispatches do not wait on
-    # the capacity-constrained Intel pool.
-    runs-on: macos-15
+    # The arm64 pool is currently capacity-constrained; this Intel label has
+    # completed the signed App Store upload successfully for this repository.
+    runs-on: macos-15-intel
     environment: app-store
     env:
       SCHEME: FileTriage
