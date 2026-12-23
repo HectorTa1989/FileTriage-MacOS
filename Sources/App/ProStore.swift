@@ -130,14 +130,29 @@ final class ProStore: ObservableObject {
         guard let productID else { return }
         let state = Self.transactionState(result, productID: productID)
         guard state != ProTransactionState.unrelated else { return }
-        await refreshEntitlement()
-        if state == .unverified && !isUnlocked {
+        // Do not wait for currentEntitlements to catch up with a just-completed
+        // purchase. StoreKit can deliver the purchase result before that
+        // snapshot is updated; treating the snapshot as authoritative here made
+        // a successful payment briefly look locked and showed an error.
+        switch state {
+        case .active:
+            entitlement = .unlocked
+            feedback = nil
+        case .revoked:
+            entitlement = .locked
+        case .unverified where !isUnlocked:
             feedback = Feedback(message: "Your Pro purchase could not be verified. Try Restore Purchases.", isError: true)
+        default:
+            break
         }
-        // Deliver access before acknowledging a verified StoreKit.Transaction. Revocations also need acknowledging.
-        if case .verified(let transaction) = result, state.canFinish(after: entitlement) {
-            await transaction.finish()
+        // Deliver access before acknowledging a verified transaction. Revocations
+        // are acknowledged too, while unverified transactions are never finished.
+        if case .verified(let transaction) = result {
+            if state == .active || state == .revoked {
+                await transaction.finish()
+            }
         }
+        await refreshEntitlement()
     }
 
     private func refreshEntitlement() async {

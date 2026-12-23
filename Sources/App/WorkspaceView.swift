@@ -24,6 +24,7 @@ struct WorkspaceView: View {
                     if model.busy { ProgressView().controlSize(.small) }
                     else { Image(systemName: "checkmark.shield").foregroundStyle(Color.triageAccent) }
                     Text(model.status).font(.caption).lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     if model.busy {
                         if model.progress > 0 {
@@ -247,7 +248,9 @@ struct ReviewView: View {
                     Image(systemName: row.snapshot.fileExtension == "pdf" ? "doc.richtext" : "doc.text")
                         .foregroundStyle(Color.triageAccent).font(.system(size: 20)).frame(width: 24)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(row.snapshot.name).font(.system(size: 12, weight: .medium)).lineLimit(1)
+                        Text(row.snapshot.name).font(.system(size: 12, weight: .medium))
+                            .lineLimit(2).truncationMode(.middle)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(ByteCountFormatter.string(fromByteCount: row.snapshot.identity.size, countStyle: .file))
                             .font(.caption2).foregroundStyle(.secondary)
                     }
@@ -255,7 +258,8 @@ struct ReviewView: View {
             }.width(min: 150, ideal: 220)
             TableColumn("Destination") { row in
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(row.destination).font(.system(size: 11)).lineLimit(2)
+                        Text(row.destination).font(.system(size: 11)).lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true)
                     if let issue = row.issue {
                         Label("Needs attention", systemImage: "exclamationmark.circle.fill").font(.caption2).foregroundStyle(.orange).help(issue)
                     } else {
