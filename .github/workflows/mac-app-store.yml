@@ -12,10 +12,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: mac-app-store-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   archive:
-    # GitHub retired macos-13; macos-15-intel is the supported standard Intel label.
-    runs-on: macos-15-intel
+    # Use the current standard hosted macOS image so dispatches do not wait on
+    # the capacity-constrained Intel pool.
+    runs-on: macos-15
     environment: app-store
     env:
       SCHEME: FileTriage
